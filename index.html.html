@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UFCD 6031 · Sistemas trifásicos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: manual de eletrotecnia de bancada: preciso, direto, para formandos
+   IDEA: um caderno de esquemas e diagramas vetoriais que se mexem
+   PICTURE: cada módulo tem o seu esquema animado (alternador, vetores, caixa de terminais, lâmpadas, wattímetros)
+   COLOUR and TYPE: cores reais dos condutores (castanho, preto, cinzento, azul) + magenta para resultados; Archivo
+   LAYOUT: índice de módulos, depois um módulo por banda: pontos-chave, animação, comandos e leituras, conclusões */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--card:light-dark(#f2f4f6,#171b21);--ink:light-dark(#15191e,#e9ecef);--mute:light-dark(#4f5964,#9aa5b1);--line:light-dark(#d5dbe1,#2a323c);
+--l1:light-dark(#9a5428,#e39c63);--l2:light-dark(#1b1f24,#f1f3f5);--l3:light-dark(#8b939c,#8b96a2);--n:light-dark(#1c6fd1,#5aa2f0);--acc:light-dark(#c2255c,#f06595);--warn:light-dark(#c92a2a,#ff8787);--ok:light-dark(#2b8a3e,#69db7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}h2{font-size:clamp(28px,3.4vw,40px);font-weight:700}h3{font-size:19px;font-weight:600;margin-bottom:8px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--card)}header p{max-width:68ch;color:var(--mute);font-size:17px;margin:12px 0 0}
+.wires{display:flex;gap:6px;margin-top:18px}.wires i{display:block;height:8px;flex:1;border-radius:4px}
+nav{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);white-space:nowrap}
+nav a:hover{border-color:var(--mute)}nav a b{color:var(--acc);margin-right:4px}
+@media(min-width:900px){nav{position:sticky;top:0}}
+html{scroll-padding-top:72px}
+section.band{border-bottom:1px solid var(--line)}
+.num{color:var(--acc);font-weight:700;font-size:15px;margin-bottom:6px}
+.pts{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px;padding:0;list-style:none}
+.pts li{font-size:14px;background:var(--card);border-radius:20px;padding:4px 12px}
+.lead{max-width:72ch;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.fig{background:var(--card);border-radius:14px;padding:10px}
+.fig svg{display:block;width:100%;height:auto;font-family:Archivo,sans-serif}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border-radius:14px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.sl{display:block;font-weight:500}label.sl span{float:right;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:40px;accent-color:var(--acc);margin:0}
+input[type=number]{width:100%;font:16px Archivo,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+select{font:16px Archivo,sans-serif;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mute);font-size:13px}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.f{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:18px;background:var(--bg);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+.concl{border-left:4px solid var(--acc);border-radius:0;padding:4px 0 4px 16px;margin-top:20px;max-width:80ch}
+.concl ul{margin:6px 0 0;padding-left:20px}.concl li{margin:3px 0}
+.warn{color:var(--warn);font-weight:600}.okc{color:var(--ok);font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin-top:8px}.key i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.br{transition:opacity .6s,transform .6s}.br.off{opacity:0;transform:translateY(-26px)}
+@media(prefers-reduced-motion:reduce){.br{transition:none}}
+@media(max-width:860px){.grid,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 3px}.f{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="num">UFCD 6031 · Coleção de animações</div>
+  <h1>Sistemas trifásicos, vistos a funcionar</h1>
+  <p>Dez animações interativas, da produção das tensões no alternador à compensação do fator de potência. Os valores usados são os da rede de baixa tensão portuguesa: 230/400 V, 50 Hz.</p>
+  <div class="wires" aria-hidden="true"><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--n)"></i></div>
+  <div class="key"><span><i style="background:var(--l1)"></i>L1 (castanho)</span><span><i style="background:var(--l2)"></i>L2 (preto)</span><span><i style="background:var(--l3)"></i>L3 (cinzento)</span><span><i style="background:var(--n)"></i>Neutro (azul)</span><span><i style="background:var(--acc)"></i>Resultados e somas</span></div>
+  <div class="row" style="margin-top:14px"><button id="motion" aria-pressed="false">Pausar animações</button></div>
+</div></header>
+
+<nav aria-label="Módulos"><div class="scroll">
+  <a href="#producao"><b>1</b>Produção</a><a href="#vetorial"><b>2</b>Representação vetorial</a><a href="#simples-compostas"><b>3</b>Estrela, triângulo e tensões</a><a href="#recetores"><b>4</b>Ligação de recetores</a><a href="#estrela"><b>5</b>Cargas em estrela</a><a href="#triangulo"><b>6</b>Cargas em triângulo</a><a href="#potencia"><b>7</b>Potência</a><a href="#medida"><b>8</b>Medida de potência</a><a href="#fator"><b>9</b>Fator de potência</a><a href="#vantagens"><b>10</b>Vantagens</a>
+</div></nav>
+
+<!-- 1 -->
+<section class="band" id="producao"><div class="wrap">
+  <div class="num">Módulo 1</div><h2>Produção de tensões alternadas trifásicas</h2>
+  <ul class="pts"><li>Alternador trifásico</li><li>3 bobinas a 120°</li><li>Mesma amplitude e frequência</li></ul>
+  <p class="lead">O rotor (um íman ou eletroíman) roda dentro do estator, onde estão três bobinas iguais, colocadas a 120° umas das outras. Cada bobina gera uma f.e.m. sinusoidal. Como o íman passa por elas uma de cada vez, as três tensões ficam atrasadas 1/3 de período entre si (120°, ou seja, 6,67 ms a 50 Hz).</p>
+  <div class="grid">
+    <div class="fig"><svg id="s1" viewBox="0 0 640 300" role="img" aria-label="Alternador trifásico a rodar e as três ondas sinusoidais geradas"></svg></div>
+    <div class="side">
+      <div class="box"><h3>Comandos</h3>
+        <label class="sl" for="spd1">Velocidade do rotor <span id="spd1o">1×</span></label><input id="spd1" type="range" min="10" max="300" value="100">
+        <div class="row"><button id="step1">Avançar 30°</button></div></div>
+      <div class="box"><h3>Agora</h3><div id="r1" class="big">θ = 0°</div><table id="t1"></table></div>
+    </div>
+  </div>
+  <div class="concl"><strong>A reter</strong><ul><li>A frequência depende da velocidade do rotor e do número de pares de polos: f = p·n / 60. Com 1 par de polos a 3000 rpm obtêm-se 50 Hz.</li><li>A sequência de fases (L1 → L2 → L3) é dada pelo sentido de rotação. Trocar duas fases inverte o sentido de rotação dos motores.</li></ul></div>
+</div></section>
+
+<!-- 2 -->
+<section class="band" id="vetorial"><div class="wrap">
+  <div class="num">Módulo 2</div><h2>Representação matemática e vetorial</h2>
+  <ul class="pts"><li>Expressões sinusoidais</li><li>Vetores girantes (fasores)</li><li>Soma nula</li></ul>
+  <p class="lead">Cada tensão pode ser vista como um vetor a rodar à velocidade ω. O valor instantâneo é a projeção do vetor no eixo vertical. Os três vetores têm o mesmo comprimento e fazem 120° entre si. Colocados uns a seguir aos outros, fecham um triângulo: a soma é sempre zero.</p>
+  <div class="grid">
+    <div class="fig"><svg id="s2" viewBox="0 0 640 300" role="img" aria-label="Três vetores girantes e as respetivas projeções nas ondas"></svg></div>
+    <div class="side">
+      <div class="box"><h3>Expressões</h3>
+        <div class="f">u₁ = U<sub>m</sub> · sen(ωt)</div><div class="f">u₂ = U<sub>m</sub> · sen(ωt − 120°)</div><div class="f">u₃ = U<sub>m</sub> · sen(ωt − 240°)</div>
+        <div class="f">U<sub>m</sub> = √2 · U = √2 · 230 ≈ 325 V</div>
+        <p class="small" style="margin:6px 0 0">Na forma complexa: U₁ = 230∠0°, U₂ = 230∠−120°, U₃ = 230∠120° (V).</p></div>
+      <div class="box"><div class="row"><button id="sum2" aria-pressed="false">Mostrar a soma vetorial</button></div><p id="r2" class="small" style="margin:10px 0 0"></p></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="simples-compostas"><div class="wrap">
+  <div class="num">Módulo 3</div><h2>Alimentação de cargas: estrela, triângulo, tensões simples e compostas</h2>
+  <ul class="pts"><li>Alimentação de cargas por sistemas trifásicos</li><li>Sistemas em estrela</li><li>Sistemas em triângulo</li><li>Tensões simples e compostas</li></ul>
+  <p class="lead">As três bobinas do alternador (ou do transformador) podem ser ligadas de duas formas. Em estrela, une-se um extremo de cada bobina num ponto comum, de onde sai o neutro. Ficam assim disponíveis duas tensões: a simples (fase–neutro) e a composta (fase–fase). Em triângulo, as bobinas ligam-se em série num anel fechado e só existe a tensão composta.</p>
+  <div class="grid2">
+    <div class="fig"><div class="row" style="padding:6px"><button id="c3Y" aria-pressed="true">Estrela</button><button id="c3D" aria-pressed="false">Triângulo</button></div><svg id="s3a" viewBox="0 0 380 290" role="img" aria-label="Esquema das bobinas do gerador"></svg></div>
+    <div class="fig"><svg id="s3b" viewBox="0 0 380 360" role="img" aria-label="Diagrama vetorial das tensões simples e compostas"></svg></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="box"><label class="sl" for="us3">Tensão simples U<sub>s</sub> <span id="us3o">230 V</span></label><input id="us3" type="range" min="50" max="400" value="230">
+      <div class="row" style="justify-content:space-between;margin-top:6px"><div>U<sub>s</sub> = <span class="big" id="r3s">230 V</span></div><div>U<sub>c</sub> = <span class="big" id="r3c" style="color:var(--acc)">398 V</span></div></div></div>
+    <div class="box"><div class="f">U<sub>c</sub> = √3 · U<sub>s</sub></div><div class="f">U₁₂ = U₁ − U₂ &nbsp;(e assim por diante)</div><p class="small" style="margin:6px 0 0">Cada tensão composta está avançada 30° em relação à tensão simples da mesma fase. 230 × √3 ≈ 398 V: na prática diz-se 400 V.</p></div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section class="band" id="recetores"><div class="wrap">
+  <div class="num">Módulo 4</div><h2>Ligação de recetores trifásicos</h2>
+  <ul class="pts"><li>Caixa de terminais</li><li>Ligação em estrela</li><li>Ligação em triângulo</li><li>Leitura da chapa de características</li></ul>
+  <p class="lead">Um motor trifásico tem 6 terminais: U1-U2, V1-V2, W1-W2 (um enrolamento cada). As pontes metálicas na caixa de terminais escolhem a ligação. Na chapa aparecem duas tensões, por exemplo 230/400 V: cada enrolamento aguenta a mais baixa. Escolha a rede e o motor e experimente as duas ligações.</p>
+  <div class="grid">
+    <div class="fig"><svg id="s4" viewBox="0 0 520 330" role="img" aria-label="Caixa de terminais do motor com pontes"></svg></div>
+    <div class="side">
+      <div class="box"><h3>Rede de alimentação</h3><select id="net4"><option value="400">230/400 V (rede pública em Portugal)</option><option value="230">127/230 V (rede antiga)</option><option value="690">400/690 V (industrial)</option></select>
+        <h3 style="margin-top:12px">Chapa do motor</h3><select id="mot4"><option value="230">230/400 V</option><option value="400">400/690 V</option></select>
+        <div class="row" style="margin-top:12px"><button id="b4Y" aria-pressed="true">Pontes em estrela</button><button id="b4D" aria-pressed="false">Pontes em triângulo</button></div></div>
+      <div class="box"><div id="r4" style="font-size:17px"></div></div>
+    </div>
+  </div>
+  <div class="concl"><strong>Regra prática</strong><ul><li>A tensão composta da rede é igual à <b>maior</b> tensão da chapa: ligar em <b>estrela</b>.</li><li>A tensão composta da rede é igual à <b>menor</b> tensão da chapa: ligar em <b>triângulo</b>.</li><li>Em estrela cada enrolamento fica com U<sub>c</sub>/√3; em triângulo fica com U<sub>c</sub>.</li></ul></div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="estrela"><div class="wrap">
+  <div class="num">Módulo 5</div><h2>Ligações em estrela e corrente no neutro</h2>
+  <ul class="pts"><li>Estrela equilibrada</li><li>Estrela desequilibrada com neutro</li><li>Estrela desequilibrada sem neutro</li><li>Cálculo vetorial da corrente no neutro</li><li>Conclusões</li></ul>
+  <p class="lead">Três lâmpadas (ou outras cargas) ligadas entre cada fase e o neutro. A corrente no neutro é a soma <i>vetorial</i> das três correntes de fase, e a animação constrói essa soma vetor a vetor. Desligue o neutro com cargas desiguais e veja o que acontece às lâmpadas.</p>
+  <div class="row" style="margin-bottom:12px"><button data-p5="eq">Equilibrada</button><button data-p5="ind">Equilibrada indutiva</button><button data-p5="dN">Desequilibrada com neutro</button><button data-p5="dS">Desequilibrada sem neutro</button></div>
+  <div class="grid2">
+    <div class="fig"><svg id="s5" viewBox="0 0 420 420" role="img" aria-label="Diagrama vetorial das tensões e correntes na estrela"></svg>
+      <div class="key" style="padding:0 8px 6px"><span><i style="background:var(--mute);height:2px"></i>tensões (finas)</span><span><i style="background:var(--l1)"></i>correntes (grossas)</span><span><i style="background:var(--n)"></i>I<sub>N</sub> ou deslocamento do neutro</span></div></div>
+    <div class="side">
+      <div class="fig"><svg id="s5b" viewBox="0 0 420 250" role="img" aria-label="Circuito com três lâmpadas em estrela"></svg></div>
+      <div class="box"><table id="in5"></table><label class="row" style="margin-top:10px;font-weight:500"><input type="checkbox" id="neu5" checked>Neutro ligado</label></div>
+    </div>
+  </div>
+  <div class="box" style="margin-top:20px"><table id="t5"></table><p id="w5" style="margin:10px 0 0"></p></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="box"><h3>Cálculo vetorial</h3><div class="f">I<sub>k</sub> = U<sub>k</sub> / Z<sub>k</sub> &nbsp;&nbsp; I<sub>N</sub> = I₁ + I₂ + I₃ (vetorial)</div><div class="f">Sem neutro: U<sub>N'N</sub> = (U₁Y₁ + U₂Y₂ + U₃Y₃)/(Y₁ + Y₂ + Y₃)</div><p class="small" style="margin:6px 0 0">Y = 1/Z (admitância). Sem neutro, o ponto comum das cargas (N') afasta-se do neutro real e cada carga fica com U<sub>k</sub> − U<sub>N'N</sub>. Este é o teorema de Millman.</p></div>
+    <div class="concl" style="margin:0"><strong>Conclusões sobre a estrela</strong><ul><li><b>Equilibrada:</b> I<sub>N</sub> = 0, e o neutro podia até ser dispensado. I<sub>L</sub> = I<sub>f</sub> e U<sub>c</sub> = √3·U<sub>s</sub>.</li><li><b>Desequilibrada com neutro:</b> cada carga continua a 230 V, mas passa corrente no neutro.</li><li><b>Desequilibrada sem neutro:</b> o ponto N' desloca-se. Umas cargas ficam com sobretensão, outras com subtensão, o que é perigoso para os aparelhos.</li><li>Por isso o neutro nunca deve ser interrompido nem protegido sozinho por fusível.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="band" id="triangulo"><div class="wrap">
+  <div class="num">Módulo 6</div><h2>Ligações em triângulo: correntes de linha e de fase</h2>
+  <ul class="pts"><li>Triângulo equilibrado</li><li>Triângulo desequilibrado</li><li>Cálculo vetorial das correntes de linha e de fase</li><li>Conclusões</li></ul>
+  <p class="lead">Cada carga fica entre duas fases, sujeita à tensão composta (400 V). A corrente numa linha é a diferença vetorial de duas correntes de fase. Por exemplo, I₁ = I₁₂ − I₃₁. Escolha a linha e veja a construção.</p>
+  <div class="row" style="margin-bottom:12px"><button data-p6="eq">Equilibrado</button><button data-p6="ind">Equilibrado indutivo</button><button data-p6="d">Desequilibrado</button><button data-p6="off">Uma carga desligada</button></div>
+  <div class="grid2">
+    <div class="fig"><div class="row" style="padding:6px"><span class="small">Construir:</span><button data-l6="0" aria-pressed="true">I₁</button><button data-l6="1" aria-pressed="false">I₂</button><button data-l6="2" aria-pressed="false">I₃</button></div>
+      <svg id="s6" viewBox="0 0 420 420" role="img" aria-label="Diagrama vetorial do triângulo"></svg></div>
+    <div class="side">
+      <div class="fig"><svg id="s6b" viewBox="0 0 420 250" role="img" aria-label="Circuito com três lâmpadas em triângulo"></svg></div>
+      <div class="box"><table id="in6"></table></div>
+    </div>
+  </div>
+  <div class="box" style="margin-top:20px"><table id="t6"></table></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="box"><h3>Cálculo vetorial</h3><div class="f">I₁₂ = U₁₂/Z₁₂ &nbsp; I₂₃ = U₂₃/Z₂₃ &nbsp; I₃₁ = U₃₁/Z₃₁</div><div class="f">I₁ = I₁₂ − I₃₁ &nbsp; I₂ = I₂₃ − I₁₂ &nbsp; I₃ = I₃₁ − I₂₃</div><div class="f">Equilibrado: I<sub>L</sub> = √3 · I<sub>f</sub></div></div>
+    <div class="concl" style="margin:0"><strong>Conclusões sobre o triângulo</strong><ul><li>Não há neutro: bastam 3 condutores.</li><li>Cada carga tem sempre a tensão composta, mesmo que as outras mudem ou se desliguem. O desequilíbrio não altera as tensões nas cargas.</li><li><b>Equilibrado:</b> I<sub>L</sub> = √3·I<sub>f</sub>, com a corrente de linha atrasada 30° em relação à de fase.</li><li><b>Desequilibrado:</b> as correntes de linha ficam diferentes e deixa de valer o fator √3.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="potencia"><div class="wrap">
+  <div class="num">Módulo 7</div><h2>Potência em sistemas trifásicos</h2>
+  <ul class="pts"><li>Potência por carga em estrela</li><li>Potência por carga em triângulo</li><li>Potência trifásica</li><li>Expressões gerais P, Q, S</li><li>Expressões para sistemas equilibrados</li></ul>
+  <p class="lead">Em cada fase a potência instantânea oscila. Num sistema equilibrado, porém, a soma das três é constante. É por isso que um motor trifásico roda sem vibrar. Experimente desequilibrar as cargas.</p>
+  <div class="grid">
+    <div class="fig"><svg id="s7" viewBox="0 0 640 290" role="img" aria-label="Potências instantâneas das três fases e a potência total"></svg></div>
+    <div class="side"><div class="box">
+      <label class="sl" for="ph7">Desfasagem φ <span id="ph7o">30°</span></label><input id="ph7" type="range" min="0" max="85" value="30">
+      <div class="row" style="margin-top:8px"><button id="un7" aria-pressed="false">Desequilibrar cargas</button></div>
+      <p id="r7" class="small" style="margin:10px 0 0"></p></div></div>
+  </div>
+  <h3 style="margin-top:28px">Mesmas três cargas, ligadas de duas formas (rede 400 V)</h3>
+  <div class="grid">
+    <div class="box"><table id="t7"></table><p class="small" style="margin:8px 0 0">As mesmas cargas em triângulo consomem <b>3 vezes</b> mais potência do que em estrela: ficam com √3 vezes mais tensão e √3 vezes mais corrente de fase.</p></div>
+    <div class="side"><div class="box">
+      <label class="sl" for="z7">Impedância de cada carga Z <span id="z7o">40 Ω</span></label><input id="z7" type="range" min="10" max="200" value="40">
+      <label class="sl" for="f7">φ de cada carga <span id="f7o">30°</span></label><input id="f7" type="range" min="0" max="80" value="30"></div>
+      <div class="fig"><svg id="s7b" viewBox="0 0 380 200" role="img" aria-label="Triângulo de potências"></svg></div></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="box"><h3>Expressões gerais (qualquer sistema)</h3><div class="f">P = P₁ + P₂ + P₃ = Σ U<sub>f</sub>·I<sub>f</sub>·cos φ<sub>f</sub></div><div class="f">Q = Q₁ + Q₂ + Q₃ = Σ U<sub>f</sub>·I<sub>f</sub>·sen φ<sub>f</sub></div><div class="f">S = √(P² + Q²) &nbsp;(não é a soma de S₁+S₂+S₃)</div></div>
+    <div class="box"><h3>Sistemas equilibrados</h3><div class="f">Estrela: P = 3·U<sub>s</sub>·I<sub>L</sub>·cos φ</div><div class="f">Triângulo: P = 3·U<sub>c</sub>·I<sub>f</sub>·cos φ</div><div class="f">Ambos: P = √3·U·I·cos φ &nbsp; Q = √3·U·I·sen φ &nbsp; S = √3·U·I</div><p class="small" style="margin:6px 0 0">Com U = tensão composta e I = corrente de linha.</p></div>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="band" id="medida"><div class="wrap">
+  <div class="num">Módulo 8</div><h2>Medida de potências trifásicas</h2>
+  <ul class="pts"><li>Método de 1 wattímetro</li><li>Método de 3 wattímetros</li><li>Método de 2 wattímetros (Aron)</li></ul>
+  <p class="lead">O wattímetro tem uma bobina de corrente, em série com a linha, e uma bobina de tensão, em paralelo. A escolha do método depende de haver neutro e de a carga ser equilibrada.</p>
+  <div class="row" style="margin-bottom:12px"><button data-m8="1">1 wattímetro</button><button data-m8="3">3 wattímetros</button><button data-m8="2" aria-pressed="true">2 wattímetros (Aron)</button></div>
+  <div class="grid">
+    <div class="side"><div class="fig"><svg id="s8" viewBox="0 0 640 210" role="img" aria-label="Esquema de ligação dos wattímetros"></svg></div><div class="fig"><svg id="s8m" viewBox="0 0 640 170" role="img" aria-label="Leituras dos wattímetros"></svg></div></div>
+    <div class="side"><div class="box">
+      <label class="sl" for="i8">Corrente de linha I <span id="i8o">20 A</span></label><input id="i8" type="range" min="1" max="50" value="20">
+      <label class="sl" for="p8">cos φ (indutivo) <span id="p8o">0,80</span></label><input id="p8" type="range" min="5" max="100" value="80">
+      <label class="row" id="u8w" style="font-weight:500;margin-top:6px"><input type="checkbox" id="u8">Carga desequilibrada</label></div>
+      <div class="box" id="r8"></div></div>
+  </div>
+  <div class="concl"><strong>Quando usar cada método</strong><ul><li><b>1 wattímetro:</b> só para cargas equilibradas com neutro acessível. P = 3·W.</li><li><b>3 wattímetros:</b> qualquer carga a 4 fios (com neutro). P = W₁ + W₂ + W₃.</li><li><b>2 wattímetros (Aron):</b> qualquer carga a 3 fios. P = W₁ + W₂. Se for equilibrada, também dá Q = √3·(W₁ − W₂). Com cos φ &lt; 0,5, um dos aparelhos marca negativo: inverte-se a bobina de tensão e subtrai-se a leitura.</li></ul></div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="fator"><div class="wrap">
+  <div class="num">Módulo 9</div><h2>Fator de potência das instalações trifásicas</h2>
+  <ul class="pts"><li>Análise do problema</li><li>Compensação do fator de potência</li><li>Bateria de condensadores</li></ul>
+  <p class="lead">Motores e balastros consomem energia reativa indutiva. Para a mesma potência útil, isso aumenta a corrente, as perdas e a fatura. Uma bateria de condensadores fornece localmente essa energia reativa, e a rede deixa de a ter de transportar.</p>
+  <div class="grid">
+    <div class="fig"><svg id="s9" viewBox="0 0 560 330" role="img" aria-label="Triângulo de potências antes e depois da compensação"></svg></div>
+    <div class="side"><div class="box">
+      <label class="sl" for="P9">Potência ativa P <span id="P9o">30 kW</span></label><input id="P9" type="range" min="5" max="200" value="30">
+      <label class="sl" for="a9">cos φ inicial <span id="a9o">0,70</span></label><input id="a9" type="range" min="40" max="99" value="70">
+      <label class="sl" for="b9">cos φ pretendido <span id="b9o">0,95</span></label><input id="b9" type="range" min="40" max="100" value="95"></div>
+      <div class="box"><table id="t9"></table></div></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="box"><h3>Análise do problema (cos φ baixo)</h3><ul style="margin:0;padding-left:20px"><li>Mais corrente para a mesma potência ativa: I = P / (√3·U·cos φ).</li><li>Mais perdas por efeito de Joule nos cabos (∝ I²) e maiores quedas de tensão.</li><li>Cabos, transformadores e proteções têm de ser maiores.</li><li>A energia reativa acima do limite (tg φ &gt; 0,3) é faturada.</li></ul></div>
+    <div class="box"><h3>Cálculo da bateria</h3><div class="f">Q<sub>c</sub> = P · (tg φ₁ − tg φ₂)</div><div class="f">Triângulo: C = Q<sub>c</sub> / (3·ω·U<sub>c</sub>²)</div><div class="f">Estrela: C = Q<sub>c</sub> / (3·ω·U<sub>s</sub>²)</div><p class="small" style="margin:6px 0 0">ω = 2πf = 314 rad/s. Em triângulo é preciso 3 vezes menos capacidade, por isso as baterias ligam-se normalmente em triângulo.</p></div>
+  </div>
+</div></section>
+
+<!-- 10 -->
+<section class="band" id="vantagens"><div class="wrap">
+  <div class="num">Módulo 10</div><h2>Vantagens no uso de sistemas trifásicos</h2>
+  <ul class="pts"><li>Campo magnético girante</li><li>Economia de cobre</li><li>Potência constante</li><li>Duas tensões</li></ul>
+  <p class="lead">Três bobinas a 120°, percorridas por correntes trifásicas, criam um campo magnético de intensidade constante que roda sozinho. É este campo girante que faz rodar o motor de indução, sem escovas e sem dispositivo de arranque.</p>
+  <div class="grid">
+    <div class="fig"><svg id="s10" viewBox="0 0 640 400" role="img" aria-label="Campo magnético girante criado por três bobinas"></svg></div>
+    <div class="side">
+      <div class="box"><h3>Economia de cobre</h3><p style="margin:0 0 8px">Para transportar a mesma potência, à mesma tensão e com as mesmas perdas:</p><div class="row" style="align-items:flex-end;gap:18px"><div style="flex:1"><div style="height:120px;display:flex;align-items:flex-end"><div style="width:100%;height:100%;background:var(--l3);border-radius:6px 6px 0 0"></div></div><div class="small">Monofásico: 100%</div></div><div style="flex:1"><div style="height:120px;display:flex;align-items:flex-end"><div style="width:100%;height:75%;background:var(--acc);border-radius:6px 6px 0 0"></div></div><div class="small">Trifásico: 75%</div></div></div></div>
+      <div class="box"><h3>Outras vantagens</h3><ul style="margin:0;padding-left:20px"><li>Potência instantânea constante, logo binário constante e menos vibração (módulo 7).</li><li>Motores de indução simples, robustos, baratos e com arranque próprio.</li><li>Duas tensões na mesma rede: 230 V para iluminação e tomadas, 400 V para máquinas.</li><li>Alternadores e transformadores mais pequenos para a mesma potência.</li><li>Retificação com menos ondulação.</li></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap small">Valores ilustrativos com rede de 230/400 V, 50 Hz, e cargas ideais. As cores dos condutores seguem a norma em Portugal: L1 castanho, L2 preto, L3 cinzento, N azul.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=Math.PI/180,S3=Math.sqrt(3),W=2*Math.PI*50;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let motion=!reduce;
+const f=(v,d=1)=>Number.isFinite(v)?(Math.abs(v)<0.5*10**-d?0:v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const PH=['var(--l1)','var(--l2)','var(--l3)'],LN=['L1','L2','L3'];
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* complexos */
+const cx=(re,im)=>({re,im}),cp=(m,d)=>cx(m*Math.cos(d*D),m*Math.sin(d*D)),
+ca=(a,b)=>cx(a.re+b.re,a.im+b.im),cs=(a,b)=>cx(a.re-b.re,a.im-b.im),cm=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re),
+cd=(a,b)=>{const q=b.re*b.re+b.im*b.im;return q?cx((a.re*b.re+a.im*b.im)/q,(a.im*b.re-a.re*b.im)/q):cx(0,0)},
+ab=a=>Math.hypot(a.re,a.im),ag=a=>Math.atan2(a.im,a.re)/D,Z0=cx(0,0);
+/* SVG */
+function arr(x1,y1,x2,y2,c,w=3,o=''){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<1.5)return'';const ux=dx/L,uy=dy/L,h=Math.min(5+w*2.6,L*.45),bx=x2-ux*h,by=y2-uy*h,k=h*.42;
+  return `<g ${o}><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx-uy*k).toFixed(1)},${(by+ux*k).toFixed(1)} ${(bx+uy*k).toFixed(1)},${(by-ux*k).toFixed(1)}" fill="${c}"/></g>`}
+const T=(x,y,s,o='')=>`<text x="${x.toFixed?x.toFixed(1):x}" y="${y.toFixed?y.toFixed(1):y}" ${/fill=/.test(o)?'':'fill="currentColor"'} ${/font-size=/.test(o)?'':'font-size="15"'} ${o}>${s}</text>`;
+const pt=(cx0,cy0,m,d)=>[cx0+m*Math.cos(d*D),cy0-m*Math.sin(d*D)];
+const scr=(c,x0,y0,s,rot=90)=>{const r=rot*D;return[x0+s*(c.re*Math.cos(r)-c.im*Math.sin(r)),y0-s*(c.re*Math.sin(r)+c.im*Math.cos(r))]};
+function wave(x0,x1,yc,amp,curves,cur){
+  let s=`<line x1="${x0}" y1="${yc}" x2="${x1}" y2="${yc}" stroke="var(--line)" stroke-width="1.5"/><line x1="${x0}" y1="${yc-amp-8}" x2="${x0}" y2="${yc+amp+8}" stroke="var(--line)" stroke-width="1.5"/>`;
+  [[0,'0'],[120,'T/3'],[240,'2T/3'],[360,'T']].forEach(([d,l])=>{const x=x0+d/360*(x1-x0);s+=`<line x1="${x}" y1="${yc-amp-6}" x2="${x}" y2="${yc+amp+6}" stroke="var(--line)" stroke-dasharray="3 4"/>`+T(x,yc+amp+26,l,'text-anchor="middle" font-size="13" opacity=".7"')});
+  for(const c of curves){let d='';for(let g=0;g<=360;g+=4){const x=x0+g/360*(x1-x0),y=yc-amp*c.fn(g);d+=(g?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}s+=`<path d="${d}" fill="none" stroke="${c.c}" stroke-width="${c.w||2.5}" ${c.o||''}/>`}
+  if(cur!=null){const x=x0+cur/360*(x1-x0);s+=`<line x1="${x}" y1="${yc-amp-8}" x2="${x}" y2="${yc+amp+8}" stroke="var(--acc)" stroke-width="1.5"/>`;for(const c of curves)if(!c.nodot)s+=`<circle cx="${x}" cy="${(yc-amp*c.fn(cur)).toFixed(1)}" r="5" fill="${c.c}" stroke="var(--card)" stroke-width="2"/>`}
+  return s}
+const setP=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const mods=[];
+function reg(id,tick){const el=$(id),m={el,tick,vis:false};mods.push(m);return m}
+
+/* ===== 1 · Produção ===== */
+const m1={th:20,spd:1};
+function d1(){
+  const th=m1.th;let o=`<circle cx="140" cy="150" r="110" fill="none" stroke="var(--line)" stroke-width="24"/>`;
+  for(let k=0;k<3;k++){const a=90+120*k,e=Math.sin((th-120*k)*D),[x,y]=pt(140,150,110,a),[lx,ly]=pt(140,150,142,a);
+    o+=`<rect x="${(x-25).toFixed(1)}" y="${(y-13).toFixed(1)}" width="50" height="26" rx="5" fill="${PH[k]}" fill-opacity="${(.2+.8*Math.abs(e)).toFixed(2)}" stroke="${PH[k]}" stroke-width="2" transform="rotate(${90-a} ${x.toFixed(1)} ${y.toFixed(1)})"/>`+T(lx,ly,LN[k],'text-anchor="middle" dominant-baseline="central" font-weight="600"')}
+  const [nx,ny]=pt(140,150,82,th),[sx,sy]=pt(140,150,82,th+180),[p1x,p1y]=pt(140,150,17,th+90),[p2x,p2y]=pt(140,150,17,th-90),[tn,tnn]=pt(140,150,52,th),[ts,tss]=pt(140,150,52,th+180);
+  o+=`<polygon points="${nx},${ny} ${p1x},${p1y} ${p2x},${p2y}" fill="#e03131"/><polygon points="${sx},${sy} ${p1x},${p1y} ${p2x},${p2y}" fill="#4c6ef5"/><circle cx="140" cy="150" r="8" fill="var(--card)" stroke="currentColor"/>`
+   +T(tn,tnn,'N','text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700"').replace('fill="currentColor" ','')+T(ts,tss,'S','text-anchor="middle" dominant-baseline="central" font-weight="700"').replace('fill="currentColor"','fill="#fff"')
+   +T(140,292,'Estator com 3 bobinas · rotor (íman)','text-anchor="middle" font-size="13" opacity=".75"');
+  o+=wave(300,625,140,100,[0,1,2].map(k=>({fn:g=>Math.sin((g-120*k)*D),c:PH[k]})),((th%360)+360)%360);
+  $('s1').innerHTML=o;
+  const g=((th%360)+360)%360;$('r1').textContent=`θ = ${Math.round(g)}° · t = ${f(g/360*20,2)} ms`;
+  $('t1').innerHTML='<tr><th>Fase</th><th>e / E<sub>m</sub></th><th>e (V)</th></tr>'+[0,1,2].map(k=>{const e=Math.sin((g-120*k)*D);return `<tr><td style="color:${PH[k]};font-weight:600">${LN[k]}</td><td>${f(e,2)}</td><td>${f(e*325,0)}</td></tr>`}).join('')+`<tr><td>Soma</td><td>${f(0,2)}</td><td>0</td></tr>`;
+}
+reg('producao',dt=>{m1.th+=dt*90*m1.spd;d1()});
+$('spd1').addEventListener('input',e=>{m1.spd=e.target.value/100;$('spd1o').textContent=f(m1.spd,1)+'×'});
+$('step1').addEventListener('click',()=>{m1.th+=30;d1()});
+
+/* ===== 2 · Vetorial ===== */
+const m2={th:30,sum:false};
+function d2(){
+  const th=m2.th,g=((th%360)+360)%360,R=100,c0=[140,150];let o=`<circle cx="140" cy="150" r="${R}" fill="none" stroke="var(--line)" stroke-dasharray="4 5"/><line x1="30" y1="150" x2="250" y2="150" stroke="var(--line)"/><line x1="140" y1="40" x2="140" y2="260" stroke="var(--line)"/>`;
+  const curX=300+g/360*325;
+  for(let k=0;k<3;k++){const [x,y]=pt(140,150,R,th-120*k);o+=`<line x1="${x}" y1="${y}" x2="${curX}" y2="${y}" stroke="${PH[k]}" stroke-dasharray="3 4" opacity=".7"/>`+arr(140,150,x,y,PH[k],3.5);const [lx,ly]=pt(140,150,R+18,th-120*k);o+=T(lx,ly,`U${['₁','₂','₃'][k]}`,'text-anchor="middle" dominant-baseline="central" font-weight="600"')}
+  if(m2.sum){let [px,py]=c0;for(let k=0;k<3;k++){const [dx,dy]=pt(0,0,R*.62,th-120*k);o+=arr(px,py,px+dx,py+dy,'var(--acc)',2.5);px+=dx;py+=dy}o+=`<circle cx="140" cy="150" r="5" fill="var(--acc)"/>`}
+  o+=wave(300,625,150,100,[0,1,2].map(k=>({fn:q=>Math.sin((q-120*k)*D),c:PH[k]})),g);
+  $('s2').innerHTML=o;
+  const v=[0,1,2].map(k=>325*Math.sin((g-120*k)*D));
+  $('r2').innerHTML=`u₁ = ${f(v[0],0)} V · u₂ = ${f(v[1],0)} V · u₃ = ${f(v[2],0)} V → soma = <b>${f(Math.abs(v[0]+v[1]+v[2])<0.5?0:v[0]+v[1]+v[2],0)} V</b>`;
+}
+reg('vetorial',dt=>{m2.th+=dt*60;d2()});
+$('sum2').addEventListener('click',e=>{m2.sum=!m2.sum;e.target.setAttribute('aria-pressed',m2.sum);d2()});
+
+/* ===== 3 · Estrela/triângulo, tensões ===== */
+const m3={conn:'Y',us:230,th:0};
+function coil(x1,y1,x2,y2,c){const mx=(x1+x2)/2,my=(y1+y2)/2,a=Math.atan2(y2-y1,x2-x1)/D;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2"/><rect x="${mx-24}" y="${my-9}" width="48" height="18" rx="4" fill="${c}" stroke="currentColor" stroke-width="1.5" transform="rotate(${a} ${mx} ${my})"/>`}
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="currentColor"/>`;
+const dbl=(x,y1,y2,c,l)=>arr(x,(y1+y2)/2,x,y1+3,c,2)+arr(x,(y1+y2)/2,x,y2-3,c,2)+T(x+8,(y1+y2)/2,l,'dominant-baseline="central" font-size="14" font-weight="600" fill="'+c+'"').replace('fill="currentColor" ','');
+function d3a(){
+  const us=m3.us,uc=us*S3;let o='';const bars=[40,72,104];
+  if(m3.conn==='Y'){
+    const xs=[60,110,160];
+    for(let k=0;k<3;k++){o+=coil(xs[k],210,xs[k],130,PH[k])+`<line x1="${xs[k]}" y1="130" x2="${xs[k]}" y2="${bars[k]}" stroke="${PH[k]}" stroke-width="3"/><line x1="${xs[k]}" y1="${bars[k]}" x2="290" y2="${bars[k]}" stroke="${PH[k]}" stroke-width="3"/>`+dot(xs[k],bars[k])+T(296,bars[k],LN[k],'dominant-baseline="central" font-weight="600"')}
+    o+=`<line x1="60" y1="215" x2="160" y2="215" stroke="var(--n)" stroke-width="3"/><line x1="110" y1="215" x2="110" y2="250" stroke="var(--n)" stroke-width="3"/><line x1="110" y1="250" x2="290" y2="250" stroke="var(--n)" stroke-width="3"/>`+dot(110,215)+T(296,250,'N','dominant-baseline="central" font-weight="600"')+T(110,232,'ponto neutro','text-anchor="start" font-size="12" opacity=".7" dx="6"');
+    o+=dbl(262,40,72,'var(--acc)',f(uc,0)+' V')+dbl(205,40,250,'currentColor',f(us,0)+' V');
+    o+=T(10,283,'4 condutores: U<tspan dy="4" font-size="11">s</tspan><tspan dy="-4"> = </tspan>'+f(us,0)+' V e U<tspan dy="4" font-size="11">c</tspan><tspan dy="-4"> = </tspan>'+f(uc,0)+' V','font-size="13"');
+  }else{
+    const P=[[110,128],[50,220],[170,220]];
+    o+=coil(P[0][0],P[0][1],P[2][0],P[2][1],PH[0])+coil(P[2][0],P[2][1],P[1][0],P[1][1],PH[1])+coil(P[1][0],P[1][1],P[0][0],P[0][1],PH[2]);
+    for(let k=0;k<3;k++){const [x,y]=P[k];o+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${bars[k]}" stroke="${PH[k]}" stroke-width="3"/><line x1="${x}" y1="${bars[k]}" x2="290" y2="${bars[k]}" stroke="${PH[k]}" stroke-width="3"/>`+dot(x,bars[k])+dot(x,y)+T(296,bars[k],LN[k],'dominant-baseline="central" font-weight="600"')}
+    o+=dbl(262,40,72,'var(--acc)',f(uc,0)+' V')+T(10,283,'3 condutores, sem neutro: só a tensão composta','font-size="13"');
+  }
+  $('s3a').innerHTML=o;
+}
+function d3b(){
+  const rot=m3.th,c=[190,185],s=92;let o='';const tips=[];
+  for(let k=0;k<3;k++){const p=pt(c[0],c[1],s,90-120*k+rot);tips.push(p);o+=arr(c[0],c[1],p[0],p[1],PH[k],3.5);const l=pt(c[0],c[1],s*.55,90-120*k+rot+14);o+=T(l[0],l[1],'U'+['₁','₂','₃'][k],'text-anchor="middle" dominant-baseline="central" font-weight="600" font-size="14"')}
+  const pairs=[[1,0,'U₁₂'],[2,1,'U₂₃'],[0,2,'U₃₁']];
+  for(const [a,b,l] of pairs){const [x1,y1]=tips[a],[x2,y2]=tips[b];o+=arr(x1,y1,x2,y2,'var(--acc)',3);const mx=(x1+x2)/2,my=(y1+y2)/2,dx=mx-c[0],dy=my-c[1],L=Math.hypot(dx,dy)||1;o+=T(mx+dx/L*20,my+dy/L*20,l,'text-anchor="middle" dominant-baseline="central" font-weight="600" fill="var(--acc)"').replace('fill="currentColor" ','')}
+  o+=`<circle cx="${c[0]}" cy="${c[1]}" r="4" fill="var(--n)"/>`+T(c[0]+8,c[1]+16,'N','font-size="13" fill="var(--n)"').replace('fill="currentColor" ','');
+  o+=T(190,350,'Simples: de N a cada fase · Compostas: entre fases','text-anchor="middle" font-size="13" opacity=".75"');
+  $('s3b').innerHTML=o;
+}
+function u3(){const us=m3.us;$('us3o').textContent=us+' V';$('r3s').textContent=f(us,0)+' V';$('r3c').textContent=f(us*S3,0)+' V';d3a()}
+reg('simples-compostas',dt=>{m3.th+=dt*25;d3b()});
+$('us3').addEventListener('input',e=>{m3.us=+e.target.value;u3()});
+$('c3Y').addEventListener('click',e=>{m3.conn='Y';setP([$('c3Y'),$('c3D')],e.target);d3a()});
+$('c3D').addEventListener('click',e=>{m3.conn='D';setP([$('c3Y'),$('c3D')],e.target);d3a()});
+u3();
+
+/* ===== 4 · Recetores ===== */
+const m4={conn:'Y'};
+(function(){
+  const X=[140,260,380],top=110,bot=230,nT=['U1','V1','W1'],nB=['W2','U2','V2'];
+  let o=`<rect x="70" y="70" width="380" height="210" rx="16" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>`+T(260,305,'Caixa de terminais · enrolamentos a tracejado (por dentro)','text-anchor="middle" font-size="13" opacity=".75"');
+  const W=[[X[0],top,X[1],bot,0],[X[1],top,X[2],bot,1],[X[2],top,X[0],bot,2]];
+  for(const [x1,y1,x2,y2,k] of W)o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PH[k]}" stroke-width="6" opacity=".35" stroke-dasharray="10 6"/>`;
+  
+  for(let k=0;k<3;k++)o+=`<line x1="${X[k]}" y1="14" x2="${X[k]}" y2="${top}" stroke="${PH[k]}" stroke-width="4"/>`+T(X[k]+8,30,LN[k],'font-weight="600"');
+  o+=`<g id="bY" class="br"><rect x="${X[0]-10}" y="${bot-9}" width="${X[1]-X[0]+20}" height="18" rx="5" fill="#c9a227" stroke="#7a5f00"/><rect x="${X[1]-10}" y="${bot-9}" width="${X[2]-X[1]+20}" height="18" rx="5" fill="#d8b23a" stroke="#7a5f00"/></g>`;
+  o+=`<g id="bD" class="br off">${X.map(x=>`<rect x="${x-9}" y="${top-10}" width="18" height="${bot-top+20}" rx="5" fill="#c9a227" stroke="#7a5f00"/>`).join('')}</g>`;
+  for(let k=0;k<3;k++){o+=`<circle cx="${X[k]}" cy="${top}" r="15" fill="#adb5bd" stroke="currentColor" stroke-width="2"/><circle cx="${X[k]}" cy="${bot}" r="15" fill="#adb5bd" stroke="currentColor" stroke-width="2"/>`+T(X[k]+20,top-14,nT[k],'font-size="14" font-weight="600"')+T(X[k]+20,bot+28,nB[k],'font-size="14" font-weight="600"')}
+  $('s4').innerHTML=o;
+})();
+function u4(){
+  const net=+$('net4').value,mot=+$('mot4').value,lo=mot,hi=Math.round(mot*S3/10)*10,uc=net;
+  const wv=m4.conn==='Y'?uc/S3:uc,ideal=uc===lo?'D':uc===hi?'Y':null;
+  $('bY').classList.toggle('off',m4.conn!=='Y');$('bD').classList.toggle('off',m4.conn!=='D');
+  let h=`Rede com U<sub>c</sub> = <b>${uc} V</b>. Motor ${lo}/${hi} V: cada enrolamento aguenta <b>${lo} V</b>.<br>Ligado em ${m4.conn==='Y'?'estrela':'triângulo'}, cada enrolamento fica com <b>${f(wv,0)} V</b>.<br>`;
+  if(!ideal)h+=`<span class="warn">Este motor não serve para esta rede.</span> A tensão da rede não corresponde a nenhuma das tensões da chapa.`;
+  else if(ideal===m4.conn)h+=`<span class="okc">Ligação correta.</span> Os enrolamentos ficam à tensão nominal.`;
+  else if(wv>lo*1.1)h+=`<span class="warn">Errado: sobretensão de ${f(wv/lo*100-100,0)}%.</span> O motor aquece e queima. Deve ligar em ${ideal==='Y'?'estrela':'triângulo'}.`;
+  else h+=`<span class="warn">Errado: subtensão.</span> O motor fica com cerca de 1/3 do binário e pode não arrancar com carga. Deve ligar em ${ideal==='Y'?'estrela':'triângulo'}.`;
+  $('r4').innerHTML=h;
+}
+$('net4').addEventListener('change',u4);$('mot4').addEventListener('change',u4);
+$('b4Y').addEventListener('click',e=>{m4.conn='Y';setP([$('b4Y'),$('b4D')],e.target);u4()});
+$('b4D').addEventListener('click',e=>{m4.conn='D';setP([$('b4Y'),$('b4D')],e.target);u4()});
+u4();
+
+/* ===== tabela de cargas (5 e 6) ===== */
+function loadTable(id,names,st,cb){
+  const t=$(id);
+  t.innerHTML=`<tr><th>Carga</th><th>Z (Ω)</th><th>φ (°)</th><th>Ligada</th></tr>`+names.map((n,k)=>`<tr><td style="color:${PH[k]};font-weight:600">${n}</td><td><input type="number" min="1" max="2000" step="1" id="${id}z${k}" aria-label="Z ${n}"></td><td><input type="number" min="-80" max="80" step="5" id="${id}p${k}" aria-label="φ ${n}"></td><td style="text-align:center"><input type="checkbox" id="${id}o${k}" aria-label="${n} ligada"></td></tr>`).join('');
+  const sync=()=>{for(let k=0;k<3;k++){$(id+'z'+k).value=st.Z[k];$(id+'p'+k).value=st.ph[k];$(id+'o'+k).checked=st.on[k]}};
+  t.addEventListener('input',()=>{for(let k=0;k<3;k++){const z=+$(id+'z'+k).value,p=+$(id+'p'+k).value;if(z>=1)st.Z[k]=Math.min(z,2000);if(Number.isFinite(p))st.ph[k]=cl(p,-80,80);st.on[k]=$(id+'o'+k).checked}cb()});
+  sync();return sync;
+}
+const Yof=(st,k)=>st.on[k]?cd(cx(1,0),cp(st.Z[k],st.ph[k])):Z0;
+const E=[cp(230,0),cp(230,-120),cp(230,120)];
+function lamp(x,y,b,lbl,val,warn){const g=cl(b,0,1.6);return `<circle cx="${x}" cy="${y}" r="${(22+Math.max(0,g-1)*30).toFixed(1)}" fill="#ffc94a" opacity="${(g>1?.35:0).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="20" fill="#ffc94a" fill-opacity="${(cl(g,0,1)*.95).toFixed(2)}" stroke="${warn?'var(--warn)':'currentColor'}" stroke-width="${warn?3:2}"/><path d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}" stroke="currentColor" stroke-width="1.5"/>`+T(x,y+40,lbl,'text-anchor="middle" font-size="13" font-weight="600"')+T(x+27,y+30,val,`text-anchor="start" font-size="13" ${warn?'fill="var(--warn)"':''}`).replace(warn?'fill="currentColor" ':'#','')}
+function constr(segs,t,col,tot){/* segs: [[x0,y0,x1,y1],...] progressive drawing */
+  let o='';const n=segs.length,s=t%(n+2);
+  for(let i=0;i<n;i++){const fr=cl(s-i,0,1);if(fr<=0)break;const [a,b,c,d]=segs[i];o+=arr(a,b,a+(c-a)*fr,b+(d-b)*fr,segs[i][4]||col,2.5,'opacity=".9"')}
+  if(tot&&s>=n){const fr=cl(s-n,0,1),[a,b,c,d]=tot;o+=arr(a,b,a+(c-a)*fr,b+(d-b)*fr,tot[4],5)}
+  return o}
+
+/* ===== 5 · Estrela ===== */
+const m5={Z:[23,23,23],ph:[0,0,0],on:[true,true,true],neu:true,t:0};
+const P5={eq:{Z:[23,23,23],ph:[0,0,0],neu:true},ind:{Z:[23,23,23],ph:[30,30,30],neu:true},dN:{Z:[23,46,115],ph:[0,0,0],neu:true},dS:{Z:[23,46,115],ph:[0,0,0],neu:false}};
+function c5(){
+  const Y=[0,1,2].map(k=>Yof(m5,k)),sY=Y.reduce(ca);
+  let VN=Z0;if(!m5.neu&&ab(sY)>0)VN=cd(E.map((e,k)=>cm(e,Y[k])).reduce(ca),sY);
+  const V=E.map(e=>cs(e,VN)),I=V.map((v,k)=>cm(v,Y[k])),IN=m5.neu?I.reduce(ca):Z0;
+  return {Y,VN,V,I,IN}}
+function d5(){
+  const r=c5(),C=210,sv=150/230,mx=Math.max(...r.I.map(ab),ab(r.IN),.01),si=120/mx;let o='';
+  o+=`<circle cx="${C}" cy="${C}" r="150" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/>`;
+  const tips=E.map(e=>scr(e,C,C,sv));
+  for(let k=0;k<3;k++){o+=arr(C,C,tips[k][0],tips[k][1],PH[k],1.6,'opacity=".55"');const l=scr(cp(250,ag(E[k])),C,C,sv);o+=T(l[0],l[1],LN[k],'text-anchor="middle" dominant-baseline="central" font-size="13" opacity=".8"')}
+  const np=scr(r.VN,C,C,sv);
+  if(!m5.neu){for(let k=0;k<3;k++)o+=`<line x1="${np[0].toFixed(1)}" y1="${np[1].toFixed(1)}" x2="${tips[k][0].toFixed(1)}" y2="${tips[k][1].toFixed(1)}" stroke="${PH[k]}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    o+=arr(C,C,np[0],np[1],'var(--n)',3)+`<circle cx="${np[0].toFixed(1)}" cy="${np[1].toFixed(1)}" r="5" fill="var(--n)"/>`+T(np[0]+9,np[1]-9,"N'",'font-weight="700" fill="var(--n)"').replace('fill="currentColor" ','')}
+  for(let k=0;k<3;k++){const p=scr(r.I[k],C,C,si);o+=arr(C,C,p[0],p[1],PH[k],5);const lp=scr(r.I[k],C,C,si+16/Math.max(ab(r.I[k]),.01));if(ab(r.I[k])>mx*.08)o+=T(lp[0],lp[1],'I'+['₁','₂','₃'][k],'text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="14"')}
+  if(m5.neu&&ab(r.IN)>mx*.02){let a=[C,C];const segs=[];for(let k=0;k<3;k++){const p=scr(r.I[k],0,0,si);segs.push([a[0],a[1],a[0]+p[0],a[1]+p[1],PH[k]]);a=[a[0]+p[0],a[1]+p[1]]}
+    o+=constr(segs,m5.t,'currentColor',[C,C,a[0],a[1],'var(--n)']);if(m5.t%5>=3.6)o+=T(a[0]+8,a[1]-8,'I<tspan dy="4" font-size="11">N</tspan>','font-weight="700" fill="var(--n)"').replace('fill="currentColor" ','')}
+  if(m5.neu&&ab(r.IN)<=mx*.02)o+=T(C,C+185,'I<tspan dy="4" font-size="11">N</tspan><tspan dy="-4"> = 0: as correntes anulam-se</tspan>','text-anchor="middle" font-weight="600" fill="var(--n)"').replace('fill="currentColor" ','');
+  o+=`<circle cx="${C}" cy="${C}" r="4" fill="currentColor"/>`;
+  $('s5').innerHTML=o;
+  return r}
+function d5b(r){
+  const ly=[30,58,86,114],xs=[110,210,310];let o='';
+  for(let k=0;k<3;k++)o+=`<line x1="14" y1="${ly[k]}" x2="406" y2="${ly[k]}" stroke="${PH[k]}" stroke-width="3"/>`+T(16,ly[k]-6,LN[k],'font-size="12" font-weight="600"');
+  o+=`<line x1="14" y1="${ly[3]}" x2="${m5.neu?406:360}" y2="${ly[3]}" stroke="var(--n)" stroke-width="3"/>`+T(16,ly[3]-6,'N','font-size="12" font-weight="600" fill="var(--n)"').replace('fill="currentColor" ','');
+  for(let k=0;k<3;k++){const x=xs[k],v=ab(r.V[k]);o+=`<line x1="${x}" y1="${ly[k]}" x2="${x}" y2="150" stroke="${PH[k]}" stroke-width="2.5"/>`+dot(x,ly[k])+`<line x1="${x}" y1="190" x2="${x}" y2="232" stroke="currentColor" stroke-width="2"/>`;
+    o+=lamp(x,170,m5.on[k]?(v/230)**2:0,'',m5.on[k]?f(v,0)+' V':'desligada',m5.on[k]&&v>253).replace(/<text[^>]*><\/text>/,'')}
+  o+=`<line x1="110" y1="232" x2="390" y2="232" stroke="currentColor" stroke-width="2"/><line x1="390" y1="232" x2="390" y2="${m5.neu?ly[3]:150}" stroke="currentColor" stroke-width="2"/>`+(m5.neu?dot(390,ly[3]):`<line x1="390" y1="150" x2="410" y2="128" stroke="currentColor" stroke-width="2.5"/>`+T(380,136,'neutro cortado','text-anchor="end" font-size="12" fill="var(--warn)"').replace('fill="currentColor" ',''))+dot(390,232);
+  $('s5b').innerHTML=o;
+}
+function t5(r){
+  let h='<tr><th>Fase</th><th>U carga (V)</th><th>I (A)</th><th>φ (°)</th><th>P (W)</th><th>Q (var)</th></tr>';let P=0,Q=0;
+  for(let k=0;k<3;k++){const S=cm(r.V[k],cx(r.I[k].re,-r.I[k].im));P+=S.re;Q+=S.im;h+=`<tr><td style="color:${PH[k]};font-weight:600">${LN[k]}</td><td${ab(r.V[k])>253&&m5.on[k]?' class="warn"':''}>${f(ab(r.V[k]),0)}</td><td>${f(ab(r.I[k]),2)}</td><td>${m5.on[k]?f(m5.ph[k],0):'—'}</td><td>${f(S.re,0)}</td><td>${f(S.im,0)}</td></tr>`}
+  h+=`<tr><td style="color:var(--n);font-weight:600">Neutro</td><td>${m5.neu?'0':f(ab(r.VN),0)}</td><td style="color:var(--n);font-weight:700">${m5.neu?f(ab(r.IN),2):'—'}</td><td></td><td><b>${f(P,0)}</b></td><td><b>${f(Q,0)}</b></td></tr>`;
+  $('t5').innerHTML=h;
+  const bal=m5.Z.every(z=>z===m5.Z[0])&&m5.ph.every(p=>p===m5.ph[0])&&m5.on.every(x=>x);
+  const over=r.V.some((v,k)=>m5.on[k]&&ab(v)>253),under=r.V.some((v,k)=>m5.on[k]&&ab(v)<207);
+  $('w5').innerHTML=bal?`<span class="okc">Estrela equilibrada:</span> as três correntes são iguais e desfasadas 120°, e a soma é zero.`:
+    m5.neu?`<span class="okc">Desequilibrada com neutro:</span> todas as cargas ficam a 230 V, mas o neutro leva ${f(ab(r.IN),2)} A.`:
+    `<span class="warn">Desequilibrada sem neutro:</span> o ponto comum deslocou-se ${f(ab(r.VN),0)} V. ${over?'Há cargas em <b>sobretensão</b> (&gt; 253 V). ':''}${under?'Há cargas em <b>subtensão</b> (&lt; 207 V).':''}`;
+}
+let sync5;
+function u5(){const r=d5();d5b(r);t5(r)}
+sync5=loadTable('in5',['L1–N','L2–N','L3–N'],m5,u5);
+$('neu5').addEventListener('change',e=>{m5.neu=e.target.checked;u5()});
+document.querySelectorAll('[data-p5]').forEach(b=>b.addEventListener('click',()=>{const p=P5[b.dataset.p5];m5.Z=[...p.Z];m5.ph=[...p.ph];m5.on=[true,true,true];m5.neu=p.neu;$('neu5').checked=p.neu;sync5();m5.t=0;setP(document.querySelectorAll('[data-p5]'),b);u5()}));
+reg('estrela',dt=>{m5.t+=dt*1.1;d5()});
+u5();
+
+/* ===== 6 · Triângulo ===== */
+const m6={Z:[40,40,40],ph:[0,0,0],on:[true,true,true],sel:0,t:0};
+const P6={eq:{Z:[40,40,40],ph:[0,0,0],on:[1,1,1]},ind:{Z:[40,40,40],ph:[30,30,30],on:[1,1,1]},d:{Z:[40,80,200],ph:[0,0,0],on:[1,1,1]},off:{Z:[40,40,40],ph:[0,0,0],on:[1,1,0]}};
+const UC=[cs(E[0],E[1]),cs(E[1],E[2]),cs(E[2],E[0])],FN=['I₁₂','I₂₃','I₃₁'],UN=['U₁₂','U₂₃','U₃₁'];
+function c6(){const If=UC.map((u,k)=>cm(u,Yof(m6,k)));return {If,IL:[cs(If[0],If[2]),cs(If[1],If[0]),cs(If[2],If[1])]}}
+function d6(){
+  const r=c6(),C=210,sv=165/400,mx=Math.max(...r.IL.map(ab),...r.If.map(ab),.01),si=118/mx;let o='';
+  for(let k=0;k<3;k++){const p=scr(UC[k],C,C,sv);o+=arr(C,C,p[0],p[1],PH[k],1.6,'opacity=".5" stroke-dasharray="5 4"');const l=scr(UC[k],C,C,sv*1.1);o+=T(l[0],l[1],UN[k],'text-anchor="middle" dominant-baseline="central" font-size="13" opacity=".75"')}
+  for(let k=0;k<3;k++){if(!m6.on[k])continue;const p=scr(r.If[k],C,C,si);o+=arr(C,C,p[0],p[1],PH[k],4);const l=scr(r.If[k],C,C,si+18/Math.max(ab(r.If[k]),.01));o+=T(l[0],l[1],FN[k],'text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="13"')}
+  for(let j=0;j<3;j++)if(j!==m6.sel){const p=scr(r.IL[j],C,C,si);o+=arr(C,C,p[0],p[1],'var(--acc)',2,'opacity=".3"')}
+  const j=m6.sel,a=[0,1,2][j],b=[2,0,1][j],pa=scr(r.If[a],0,0,si),pb=scr(r.If[b],0,0,si);
+  const segs=[[C,C,C+pa[0],C+pa[1],PH[a]],[C+pa[0],C+pa[1],C+pa[0]-pb[0],C+pa[1]-pb[1],'var(--mute)']];
+  const end=[C+pa[0]-pb[0],C+pa[1]-pb[1]];
+  o+=constr(segs,m6.t,'currentColor',[C,C,end[0],end[1],'var(--acc)']);
+  if(m6.t%4>=2.6)o+=T(end[0]+8,end[1]-8,'I'+['₁','₂','₃'][j],'font-weight="700" font-size="16" fill="var(--acc)"').replace('fill="currentColor" ','');
+  const sm=m6.t%4;if(sm>=1&&sm<2.6){const mid=[C+pa[0]-pb[0]/2,C+pa[1]-pb[1]/2];o+=T(mid[0]+10,mid[1],'−'+FN[b],'font-size="13" font-weight="600"')}
+  o+=`<circle cx="${C}" cy="${C}" r="4" fill="currentColor"/>`+T(C,408,`${['I₁ = I₁₂ − I₃₁','I₂ = I₂₃ − I₁₂','I₃ = I₃₁ − I₂₃'][j]}`,'text-anchor="middle" font-weight="600" fill="var(--acc)"').replace('fill="currentColor" ','');
+  $('s6').innerHTML=o;return r}
+function d6b(r){
+  const ly=[30,58,86],pr=[[0,1],[1,2],[2,0]],xs=[110,210,310];let o='';
+  for(let k=0;k<3;k++)o+=`<line x1="14" y1="${ly[k]}" x2="406" y2="${ly[k]}" stroke="${PH[k]}" stroke-width="3"/>`+T(16,ly[k]-6,LN[k],'font-size="12" font-weight="600"');
+  for(let k=0;k<3;k++){const [a,b]=pr[k],x=xs[k];o+=`<line x1="${x-24}" y1="${ly[a]}" x2="${x-24}" y2="160" stroke="${PH[a]}" stroke-width="2.5"/><line x1="${x+24}" y1="${ly[b]}" x2="${x+24}" y2="160" stroke="${PH[b]}" stroke-width="2.5"/><line x1="${x-24}" y1="160" x2="${x-20}" y2="160" stroke="currentColor" stroke-width="2"/><line x1="${x+20}" y1="160" x2="${x+24}" y2="160" stroke="currentColor" stroke-width="2"/>`+dot(x-24,ly[a])+dot(x+24,ly[b]);
+    o+=lamp(x,160,m6.on[k]?1:0,UN[k],m6.on[k]?'400 V':'desligada',false)}
+  o+=T(210,244,'Cada carga fica sempre com a tensão composta','text-anchor="middle" font-size="12" opacity=".75"');
+  $('s6b').innerHTML=o}
+function t6(r){
+  let h='<tr><th>Carga</th><th>U (V)</th><th>I<sub>f</sub> (A)</th><th>P (W)</th><th>Linha</th><th>I<sub>L</sub> (A)</th></tr>';let P=0;
+  for(let k=0;k<3;k++){const S=cm(UC[k],cx(r.If[k].re,-r.If[k].im));P+=S.re;h+=`<tr><td style="color:${PH[k]};font-weight:600">${['L1–L2','L2–L3','L3–L1'][k]}</td><td>${m6.on[k]?'400':'—'}</td><td>${f(ab(r.If[k]),2)}</td><td>${f(S.re,0)}</td><td style="color:${PH[k]};font-weight:600">${LN[k]}</td><td style="color:var(--acc);font-weight:700">${f(ab(r.IL[k]),2)}</td></tr>`}
+  const bal=m6.Z.every(z=>z===m6.Z[0])&&m6.ph.every(p=>p===m6.ph[0])&&m6.on.every(x=>x);
+  h+=`<tr><td colspan="3">${bal?`I<sub>L</sub> / I<sub>f</sub> = ${f(ab(r.IL[0])/ab(r.If[0]),3)} (= √3)`:'Desequilibrado: I<sub>L</sub>/I<sub>f</sub> ≠ √3'}</td><td><b>${f(P,0)}</b></td><td colspan="2">P total (W)</td></tr>`;
+  $('t6').innerHTML=h}
+let sync6;function u6(){const r=d6();d6b(r);t6(r)}
+sync6=loadTable('in6',['L1–L2','L2–L3','L3–L1'],m6,u6);
+document.querySelectorAll('[data-p6]').forEach(b=>b.addEventListener('click',()=>{const p=P6[b.dataset.p6];m6.Z=[...p.Z];m6.ph=[...p.ph];m6.on=p.on.map(Boolean);sync6();m6.t=0;setP(document.querySelectorAll('[data-p6]'),b);u6()}));
+document.querySelectorAll('[data-l6]').forEach(b=>b.addEventListener('click',()=>{m6.sel=+b.dataset.l6;m6.t=0;setP(document.querySelectorAll('[data-l6]'),b);u6()}));
+reg('triangulo',dt=>{m6.t+=dt*0.9;d6()});
+u6();
+
+/* ===== 7 · Potência ===== */
+const m7={phi:30,un:false,th:0,Z:40,f:30};
+function d7(){
+  const ph=m7.phi,A=m7.un?[1,.55,.25]:[1,1,1],g=((m7.th%360)+360)%360,cphi=Math.cos(ph*D);
+  const pk=k=>q=>A[k]*(cphi-Math.cos((2*q-240*k-ph)*D));
+  const tot=q=>pk(0)(q)+pk(1)(q)+pk(2)(q);
+  const x0=60,x1=625,y0=190,sc=50,X=q=>x0+q/360*(x1-x0),Y=v=>y0-v*sc;
+  let o=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="var(--line)" stroke-width="1.5"/>`;
+  [-1,0,1,2,3].forEach(v=>{o+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="${v?'3 5':'0'}" opacity="${v?.7:1}"/>`+T(x0-8,Y(v)+5,v,'text-anchor="end" font-size="12" opacity=".7"')});
+  o+=T(x0-8,22,'p / (U·I)','text-anchor="start" font-size="12" opacity=".7" dx="-40"');
+  for(let k=0;k<3;k++){let d='';for(let q=0;q<=360;q+=4)d+=(q?'L':'M')+X(q).toFixed(1)+' '+Y(pk(k)(q)).toFixed(1);o+=`<path d="${d}" fill="none" stroke="${PH[k]}" stroke-width="2"/>`}
+  let d='';for(let q=0;q<=360;q+=4)d+=(q?'L':'M')+X(q).toFixed(1)+' '+Y(tot(q)).toFixed(1);o+=`<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="4"/>`;
+  const xc=X(g);o+=`<line x1="${xc}" y1="20" x2="${xc}" y2="270" stroke="var(--acc)" stroke-width="1"/>`;
+  for(let k=0;k<3;k++)o+=`<circle cx="${xc}" cy="${Y(pk(k)(g)).toFixed(1)}" r="5" fill="${PH[k]}" stroke="var(--card)" stroke-width="2"/>`;
+  o+=`<circle cx="${xc}" cy="${Y(tot(g)).toFixed(1)}" r="6" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`+T(x1,Y(tot(g))-12,'p total','text-anchor="end" font-weight="700" fill="var(--acc)"').replace('fill="currentColor" ','');
+  $('s7').innerHTML=o;
+  $('r7').innerHTML=m7.un?`Desequilibrado: a potência total <b>oscila</b>, entre ${f(Math.min(...Array.from({length:91},(_,i)=>tot(i*4))),2)} e ${f(Math.max(...Array.from({length:91},(_,i)=>tot(i*4))),2)} × U·I.`:`Equilibrado: p total = 3·U·I·cos φ = <b>${f(3*cphi,2)} × U·I</b>, constante. Cada fase oscila ao dobro da frequência.`;
+}
+function u7(){
+  const Z=m7.Z,ph=m7.f,c=Math.cos(ph*D),s=Math.sin(ph*D);
+  const y={Uf:400/S3,If:400/S3/Z},dl={Uf:400,If:400/Z};y.IL=y.If;dl.IL=dl.If*S3;
+  for(const o of [y,dl]){o.Pf=o.Uf*o.If*c;o.P=3*o.Pf;o.Q=3*o.Uf*o.If*s;o.S=3*o.Uf*o.If}
+  const row=(l,a,b,d=1,u='')=>`<tr><td>${l}</td><td>${f(a,d)}${u}</td><td>${f(b,d)}${u}</td></tr>`;
+  $('t7').innerHTML='<tr><th></th><th>Estrela</th><th>Triângulo</th></tr>'+row('Tensão em cada carga (V)',y.Uf,dl.Uf,0)+row('Corrente de fase I<sub>f</sub> (A)',y.If,dl.If,2)+row('Corrente de linha I<sub>L</sub> (A)',y.IL,dl.IL,2)+row('Potência por carga (W)',y.Pf,dl.Pf,0)+row('<b>P total (W)</b>',y.P,dl.P,0)+row('Q total (var)',y.Q,dl.Q,0)+row('S total (VA)',y.S,dl.S,0)+`<tr><td>Verificação √3·U·I<sub>L</sub>·cos φ</td><td>${f(S3*400*y.IL*c,0)}</td><td>${f(S3*400*dl.IL*c,0)}</td></tr>`;
+  const w=330,P0=30,Py=165,Lp=w*c,Lq=w*s,sc=Math.min(1,150/Math.max(Lq,1),300/Math.max(Lp,1));
+  let o=`<line x1="${P0}" y1="${Py}" x2="${P0+Lp*sc}" y2="${Py}" stroke="var(--ok)" stroke-width="5"/><line x1="${P0+Lp*sc}" y1="${Py}" x2="${P0+Lp*sc}" y2="${Py-Lq*sc}" stroke="var(--warn)" stroke-width="5"/><line x1="${P0}" y1="${Py}" x2="${P0+Lp*sc}" y2="${Py-Lq*sc}" stroke="var(--acc)" stroke-width="5"/>`;
+  o+=T(P0+Lp*sc/2,Py+22,'P (ativa, W)','text-anchor="middle" font-size="13" fill="var(--ok)"').replace('fill="currentColor" ','')+T(P0+Lp*sc+8,Py-Lq*sc/2,'Q (var)','font-size="13" fill="var(--warn)"').replace('fill="currentColor" ','')+T(P0+Lp*sc/2-14,Py-Lq*sc/2-12,'S (VA)','text-anchor="end" font-size="13" fill="var(--acc)"').replace('fill="currentColor" ','')+T(P0+44,Py-8,'φ','font-size="15"')+T(10,20,'Triângulo de potências · cos φ = '+f(c,2),'font-size="13" opacity=".8"');
+  $('s7b').innerHTML=o;
+}
+reg('potencia',dt=>{m7.th+=dt*40;d7()});
+$('ph7').addEventListener('input',e=>{m7.phi=+e.target.value;$('ph7o').textContent=m7.phi+'°';d7()});
+$('un7').addEventListener('click',e=>{m7.un=!m7.un;e.target.setAttribute('aria-pressed',m7.un);d7()});
+$('z7').addEventListener('input',e=>{m7.Z=+e.target.value;$('z7o').textContent=m7.Z+' Ω';u7()});
+$('f7').addEventListener('input',e=>{m7.f=+e.target.value;$('f7o').textContent=m7.f+'°';u7()});
+u7();
+
+/* ===== 8 · Medida ===== */
+const m8={meth:'2',I:20,pf:.8,un:false,nd:[0,0,0],t:0};
+function c8(){
+  const phi=Math.acos(m8.pf),Us=400/S3,I=m8.I;let W=[],P,txt;
+  if(m8.meth==='1'){W=[Us*I*m8.pf];P=3*W[0];txt=`P = 3 × W = 3 × ${f(W[0],0)} = <b>${f(P,0)} W</b>`}
+  else if(m8.meth==='3'){const A=m8.un?[1,.7,.4]:[1,1,1];W=A.map(a=>Us*I*a*m8.pf);P=W[0]+W[1]+W[2];txt=`P = W₁ + W₂ + W₃ = <b>${f(P,0)} W</b>`}
+  else{W=[400*I*Math.cos((30*D)-phi),400*I*Math.cos((30*D)+phi)];P=W[0]+W[1];const Q=S3*(W[0]-W[1]);
+    txt=`P = W₁ + W₂ = <b>${f(P,0)} W</b><br>Q = √3·(W₁ − W₂) = <b>${f(Q,0)} var</b><br>tg φ = √3·(W₁ − W₂)/(W₁ + W₂) = ${f(Q/P,3)}`+(W[1]<0?`<br><span class="warn">W₂ dá leitura negativa (cos φ &lt; 0,5): inverte-se a bobina de tensão e subtrai-se.</span>`:'')}
+  const real=m8.meth==='3'&&m8.un?S3*400*I*m8.pf*(1+.7+.4)/3:S3*400*I*m8.pf;
+  return {W,P,txt,real}}
+function d8(){
+  const meth=m8.meth,ly=[50,90,130,170],hasN=meth!=='2';let o='';
+  const dash=-(m8.t*30)%16;
+  for(let k=0;k<(hasN?4:3);k++){const c=k<3?PH[k]:'var(--n)';o+=`<line x1="40" y1="${ly[k]}" x2="520" y2="${ly[k]}" stroke="${c}" stroke-width="3"/><line x1="40" y1="${ly[k]}" x2="520" y2="${ly[k]}" stroke="var(--card)" stroke-width="1.5" stroke-dasharray="4 12" stroke-dashoffset="${dash}" opacity="${k<3?.8:0}"/>`+T(14,ly[k]+5,k<3?LN[k]:'N','font-size="13" font-weight="600"')}
+  o+=`<rect x="520" y="30" width="100" height="${hasN?160:120}" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>`+T(570,hasN?115:95,'Carga','text-anchor="middle" font-weight="600"');
+  const wm=(x,line,to,l)=>{const y=ly[line];return `<line x1="${x}" y1="${y+18}" x2="${x}" y2="${ly[to]}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>`+dot(x,ly[to])+`<circle cx="${x}" cy="${y}" r="18" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/>`+T(x,y,l,'text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="14"')};
+  if(meth==='1')o+=wm(250,0,3,'W');
+  else if(meth==='3')o+=wm(180,0,3,'W₁')+wm(290,1,3,'W₂')+wm(400,2,3,'W₃');
+  else o+=wm(220,0,2,'W₁')+wm(360,1,2,'W₂');
+  o+=T(40,205,meth==='2'?'3 fios · bobinas de tensão ligadas à fase sem wattímetro (L3)':'4 fios · bobinas de tensão ligadas ao neutro','font-size="12" opacity=".75"');
+  $('s8').innerHTML=o;
+}
+function d8m(r){
+  const n=r.W.length,full=(m8.meth==='2'?400:400/S3)*m8.I;let o='';
+  for(let i=0;i<n;i++){const cxm=640/(n+1)*(i+1),cy=120,R=70,v=r.W[i]/full,tgt=cl(v,-.06,1.02);m8.nd[i]+=(tgt-m8.nd[i])*.12;
+    const a=180-m8.nd[i]*180;o+=`<path d="M${cxm-R} ${cy} A${R} ${R} 0 0 1 ${cxm+R} ${cy}" fill="none" stroke="var(--line)" stroke-width="10"/>`;
+    for(let s=0;s<=10;s++){const [x1,y1]=pt(cxm,cy,R-8,180-s*18),[x2,y2]=pt(cxm,cy,R+4,180-s*18);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="${s%5?1:2}"/>`}
+    const [nx,ny]=pt(cxm,cy,R-6,a);o+=`<line x1="${cxm}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${v<0?'var(--warn)':'var(--acc)'}" stroke-width="3" stroke-linecap="round"/><circle cx="${cxm}" cy="${cy}" r="5" fill="currentColor"/>`;
+    o+=T(cxm,cy+26,(n===1?'W':'W'+['₁','₂','₃'][i])+' = '+f(r.W[i],0)+' W','text-anchor="middle" font-weight="700" font-size="15"'+(v<0?' fill="var(--warn)"':'')).replace(v<0?'fill="currentColor" ':'#','')}
+  $('s8m').innerHTML=o}
+function u8(){const r=c8();$('r8').innerHTML=r.txt+`<p class="small" style="margin:8px 0 0">Potência real consumida: ${f(r.real,0)} W${Math.abs(r.real-r.P)<1?' ✓':''}</p>`;$('u8w').style.display=m8.meth==='3'?'flex':'none';d8();return r}
+let r8=u8();
+reg('medida',dt=>{m8.t+=dt;d8();d8m(r8)});
+document.querySelectorAll('[data-m8]').forEach(b=>b.addEventListener('click',()=>{m8.meth=b.dataset.m8;m8.nd=[0,0,0];setP(document.querySelectorAll('[data-m8]'),b);r8=u8();d8m(r8)}));
+$('i8').addEventListener('input',e=>{m8.I=+e.target.value;$('i8o').textContent=m8.I+' A';r8=u8()});
+$('p8').addEventListener('input',e=>{m8.pf=e.target.value/100;$('p8o').textContent=f(m8.pf,2);r8=u8()});
+$('u8').addEventListener('change',e=>{m8.un=e.target.checked;r8=u8()});
+
+/* ===== 9 · Fator de potência ===== */
+const m9={P:30,a:.7,b:.95,q2:null};
+function c9(){const P=m9.P*1000,p1=Math.acos(m9.a),b=Math.max(m9.b,m9.a),p2=Math.acos(b),Q1=P*Math.tan(p1),Q2=P*Math.tan(p2),Qc=Q1-Q2,I1=P/(S3*400*m9.a),I2=P/(S3*400*b);
+  return {P,Q1,Q2,Qc,I1,I2,b,CD:Qc/(3*W*400*400)*1e6,CY:Qc/(3*W*(400/S3)**2)*1e6}}
+function d9(){
+  const r=c9(),x0=40,y0=290,s=Math.min(330/r.P,225/Math.max(r.Q1,1));
+  if(m9.q2==null)m9.q2=r.Q2;m9.q2+=(r.Q2-m9.q2)*.1;
+  const xp=x0+r.P*s,yq1=y0-r.Q1*s,yq2=y0-m9.q2*s;let o='';
+  o+=`<line x1="${x0}" y1="${y0}" x2="${xp}" y2="${y0}" stroke="var(--ok)" stroke-width="6"/>`+T((x0+xp)/2,y0+24,'P = '+f(r.P/1000,1)+' kW','text-anchor="middle" font-weight="600" fill="var(--ok)"').replace('fill="currentColor" ','');
+  o+=`<line x1="${x0}" y1="${y0}" x2="${xp}" y2="${yq1}" stroke="var(--l3)" stroke-width="3" stroke-dasharray="7 5"/><line x1="${xp}" y1="${y0}" x2="${xp}" y2="${yq1}" stroke="var(--warn)" stroke-width="3" stroke-dasharray="7 5" opacity=".6"/>`;
+  o+=T(xp+10,yq1-10,'Q₁ = '+f(r.Q1/1000,1)+' kvar','font-size="13" fill="var(--warn)"').replace('fill="currentColor" ','')+T((x0+xp)/2-12,(y0+yq1)/2-12,'S₁ (antes)','text-anchor="end" font-size="13" opacity=".8"');
+  o+=arr(xp+40,yq1,xp+40,yq2,'var(--n)',4)+T(xp+52,(yq1+yq2)/2,'Q<tspan dy="4" font-size="11">c</tspan><tspan dy="-4"> = '+f(r.Qc/1000,1)+' kvar</tspan>','font-weight="700" font-size="14" fill="var(--n)" dominant-baseline="central"').replace('fill="currentColor" ','');
+  o+=`<line x1="${xp}" y1="${y0}" x2="${xp}" y2="${yq2}" stroke="var(--warn)" stroke-width="6"/><line x1="${x0}" y1="${y0}" x2="${xp}" y2="${yq2}" stroke="var(--acc)" stroke-width="6"/>`+T(xp+10,yq2+(y0-yq2)/2+5,'Q₂','font-weight="700" fill="var(--warn)"').replace('fill="currentColor" ','')+T(xp-70,yq2-12,'S₂ (depois)','text-anchor="end" font-weight="700" fill="var(--acc)"').replace('fill="currentColor" ','');
+  const bw=150,bx=20;o+=T(bx,24,'Corrente na linha','font-size="13" font-weight="600"')+`<rect x="${bx}" y="32" width="${bw}" height="14" rx="4" fill="var(--l3)"/><rect x="${bx}" y="52" width="${bw*r.I2/r.I1}" height="14" rx="4" fill="var(--acc)"/>`+T(bx+bw+8,44,'antes '+f(r.I1,1)+' A','font-size="13"')+T(bx+bw+8,64,'depois '+f(r.I2,1)+' A','font-size="13" fill="var(--acc)"').replace('fill="currentColor" ','');
+  $('s9').innerHTML=o;return r}
+function t9(){const r=c9();$('t9').innerHTML=`<tr><th></th><th>Antes</th><th>Depois</th></tr><tr><td>cos φ</td><td>${f(m9.a,2)}</td><td>${f(r.b,2)}</td></tr><tr><td>Corrente de linha (A)</td><td>${f(r.I1,1)}</td><td>${f(r.I2,1)}</td></tr><tr><td>Perdas nos cabos</td><td>100%</td><td>${f((r.I2/r.I1)**2*100,0)}%</td></tr><tr><td>Q da rede (kvar)</td><td>${f(r.Q1/1000,1)}</td><td>${f(r.Q2/1000,1)}</td></tr><tr><td><b>Bateria Q<sub>c</sub></b></td><td colspan="2"><b>${f(r.Qc/1000,1)} kvar</b></td></tr><tr><td>C por fase, triângulo</td><td colspan="2">${f(r.CD,1)} µF</td></tr><tr><td>C por fase, estrela</td><td colspan="2">${f(r.CY,1)} µF</td></tr>`}
+reg('fator',()=>d9());
+$('P9').addEventListener('input',e=>{m9.P=+e.target.value;$('P9o').textContent=m9.P+' kW';t9()});
+$('a9').addEventListener('input',e=>{m9.a=e.target.value/100;$('a9o').textContent=f(m9.a,2);t9()});
+$('b9').addEventListener('input',e=>{m9.b=e.target.value/100;$('b9o').textContent=f(m9.b,2)+(m9.b<m9.a?' (≥ inicial)':'');t9()});
+t9();
+
+/* ===== 10 · Campo girante ===== */
+const m10={th:0};
+function d10(){
+  const C=[200,200],R=125,th=m10.th;let o=`<circle cx="${C[0]}" cy="${C[1]}" r="${R+28}" fill="none" stroke="var(--line)" stroke-width="22"/>`;
+  let bx=0,by=0;
+  for(let k=0;k<3;k++){const a=90+120*k,i=Math.cos((th-120*k)*D);
+    for(const s of [0,180]){const [x,y]=pt(C[0],C[1],R+28,a+s);o+=`<rect x="${(x-22).toFixed(1)}" y="${(y-12).toFixed(1)}" width="44" height="24" rx="5" fill="${PH[k]}" fill-opacity="${(.2+.8*Math.abs(i)).toFixed(2)}" stroke="${PH[k]}" stroke-width="2" transform="rotate(${90-a-s} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
+    const [lx,ly]=pt(C[0],C[1],R+54,a);o+=T(lx,ly,LN[k],'text-anchor="middle" dominant-baseline="central" font-weight="600"');
+    const [vx,vy]=pt(0,0,R*.62*i,a);o+=arr(C[0],C[1],C[0]+vx,C[1]+vy,PH[k],3,'opacity=".85"');bx+=vx;by+=vy}
+  o+=`<circle cx="${C[0]}" cy="${C[1]}" r="${R*.62*1.5}" fill="none" stroke="var(--acc)" stroke-dasharray="4 6" opacity=".6"/>`;
+  o+=arr(C[0],C[1],C[0]+bx,C[1]+by,'var(--acc)',6)+T(C[0]+bx*1.12,C[1]+by*1.12,'B','text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="18" fill="var(--acc)"').replace('fill="currentColor" ','');
+  o+=wave(430,625,200,70,[0,1,2].map(k=>({fn:q=>Math.cos((q-120*k)*D),c:PH[k],w:2})),((th%360)+360)%360);
+  o+=T(430,105,'Correntes nas bobinas','font-size="13" font-weight="600"')+T(200,392,'|B| = 1,5 × B máx de uma fase, sempre igual: só a direção roda','text-anchor="middle" font-size="13" opacity=".8"');
+  $('s10').innerHTML=o}
+reg('vantagens',dt=>{m10.th+=dt*60;d10()});
+
+/* ===== ciclo ===== */
+const io=new IntersectionObserver(es=>{for(const e of es){const m=mods.find(x=>x.el===e.target);if(m)m.vis=e.isIntersecting}},{rootMargin:'100px'});
+mods.forEach(m=>{io.observe(m.el);m.tick(0)});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const m of mods)if(m.vis)m.tick(motion?dt:0);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const mb=$('motion');const sm=()=>{mb.setAttribute('aria-pressed',!motion);mb.textContent=motion?'Pausar animações':'Retomar animações'};
+mb.addEventListener('click',()=>{motion=!motion;sm()});sm();
+}
+</script>
+</body>
+</html>
